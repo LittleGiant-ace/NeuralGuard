@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeuralGuard — Preventive Health Intelligence</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">NeuralGuard</span>
+      <span class="logo-tag">BETA</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="nav-btn" data-tab="log">Daily Log</button>
+      <button class="nav-btn" data-tab="howit">How It Works</button>
+    </nav>
+    <div class="header-right">
+      <span class="scan-label">System Active</span>
+      <span class="pulse-dot"></span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ─────────────────── TAB: DASHBOARD ─────────────────── -->
+    <section id="tab-dashboard" class="tab-section active">
+
+      <!-- Top Row: Risk Cards -->
+      <div class="grid-3">
+
+        <div class="card risk-card" id="burnoutCard">
+          <div class="card-label">BURNOUT RISK</div>
+          <div class="risk-badge" id="burnoutBadge">—</div>
+          <div class="card-sub" id="burnoutSub">Log data to analyze</div>
+          <button class="why-btn" onclick="openWhyModal('burnout')">Why? ◉</button>
+        </div>
+
+        <div class="card risk-card" id="habitCard">
+          <div class="card-label">HABIT FAILURE RISK</div>
+          <div class="risk-badge" id="habitBadge">—</div>
+          <div class="card-sub" id="habitSub">Log data to analyze</div>
+          <button class="why-btn" onclick="openWhyModal('habit')">Why? ◉</button>
+        </div>
+
+        <div class="card streak-card">
+          <div class="card-label">CURRENT STREAK</div>
+          <div class="streak-number" id="streakNum">0</div>
+          <div class="card-sub">consecutive days</div>
+          <div class="streak-bar" id="streakBar"></div>
+        </div>
+
+      </div>
+
+      <!-- Prediction Banner -->
+      <div class="prediction-banner" id="predictionBanner">
+        <span class="banner-icon">⚡</span>
+        <span id="bannerText">Awaiting behavioral data — log your first entry to begin analysis.</span>
+      </div>
+
+      <!-- Chart + Alerts Row -->
+      <div class="grid-2">
+
+        <div class="card chart-card">
+          <div class="card-label">BEHAVIORAL TREND — LAST 7 DAYS</div>
+          <canvas id="trendChart" height="180"></canvas>
+        </div>
+
+        <div class="card alerts-card">
+          <div class="card-label">PATTERN ALERTS</div>
+          <div id="alertsList" class="alerts-list">
+            <div class="alert-empty">No anomalies detected yet.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Data Summary Row -->
+      <div class="grid-4">
+        <div class="mini-card"><div class="mini-label">Avg Mood</div><div class="mini-val" id="avgMood">—</div></div>
+        <div class="mini-card"><div class="mini-label">Avg Sleep</div><div class="mini-val" id="avgSleep">—</div></div>
+        <div class="mini-card"><div class="mini-label">Completion Rate</div><div class="mini-val" id="compRate">—</div></div>
+        <div class="mini-card"><div class="mini-label">Missed Days</div><div class="mini-val" id="missedDays">—</div></div>
+      </div>
+
+    </section>
+
+    <!-- ─────────────────── TAB: DAILY LOG ─────────────────── -->
+    <section id="tab-log" class="tab-section">
+
+      <div class="log-layout">
+
+        <div class="card log-card">
+          <div class="card-label">LOG TODAY'S DATA</div>
+          <p class="log-desc">The system analyzes behavioral patterns across multiple dimensions. Fill in what you can — even partial data improves prediction accuracy.</p>
+
+          <div class="form-group">
+            <label>Mood Level <span class="form-hint">1 = Terrible, 5 = Great</span></label>
+            <div class="mood-selector" id="moodSelector">
+              <button class="mood-btn" data-val="1">😞 1</button>
+              <button class="mood-btn" data-val="2">😕 2</button>
+              <button class="mood-btn" data-val="3">😐 3</button>
+              <button class="mood-btn" data-val="4">🙂 4</button>
+              <button class="mood-btn" data-val="5">😄 5</button>
+            </div>
+            <input type="hidden" id="moodInput" value="">
+          </div>
+
+          <div class="form-group">
+            <label>Sleep Hours <span class="form-hint">Last night</span></label>
+            <div class="slider-wrap">
+              <input type="range" id="sleepInput" min="2" max="12" step="0.5" value="7" oninput="updateSliderLabel('sleepInput','sleepLabel')">
+              <span class="slider-label" id="sleepLabel">7h</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Energy Level <span class="form-hint">Optional</span></label>
+            <div class="slider-wrap">
+              <input type="range" id="energyInput" min="1" max="10" step="1" value="5" oninput="updateSliderLabel('energyInput','energyLabel')">
+              <span class="slider-label" id="energyLabel">5/10</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Habit Completed Today?</label>
+            <div class="toggle-group">
+              <button class="toggle-btn active" id="habitYes" onclick="setHabit(true)">✓ Yes</button>
+              <button class="toggle-btn" id="habitNo" onclick="setHabit(false)">✗ No</button>
+            </div>
+            <input type="hidden" id="habitInput" value="true">
+          </div>
+
+          <div class="form-group">
+            <label>Time of Activity <span class="form-hint">Optional</span></label>
+            <input type="time" id="timeInput" class="time-input" value="09:00">
+          </div>
+
+          <button class="submit-btn" onclick="submitLog()">
+            <span>◈ Analyze & Log</span>
+          </button>
+
+          <div class="log-feedback" id="logFeedback"></div>
+        </div>
+
+        <!-- Log History -->
+        <div class="card history-card">
+          <div class="card-label">LOG HISTORY</div>
+          <div id="historyList" class="history-list"></div>
+          <button class="clear-btn" onclick="clearData()">⚠ Reset All Data</button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ─────────────────── TAB: HOW IT WORKS ─────────────────── -->
+    <section id="tab-howit" class="tab-section">
+
+      <div class="how-header">
+        <div class="card-label">SYSTEM INTELLIGENCE — EXPLAINED</div>
+        <p class="how-desc">Click any module below to understand exactly how NeuralGuard makes decisions. No black box — full transparency.</p>
+      </div>
+
+      <div class="how-grid">
+
+        <div class="how-card" onclick="toggleHow(this)">
+          <div class="how-card-head">
+            <span class="how-icon">🧬</span>
+            <span class="how-title">Behavioral Pattern Engine</span>
+            <span class="how-arrow">▼</span>
+          </div>
+          <div class="how-body">
+            <p>The engine scans the last 7 days of logged data and extracts 4 key signals:</p>
+            <ul>
+              <li><strong>Streak breaks</strong> — any missed habit day resets streak and adds risk</li>
+              <li><strong>Mood trend</strong> — compares today's mood to a 3-day rolling average</li>
+              <li><strong>Sleep deficit</strong> — flags nights below 6 hours as high-risk events</li>
+              <li><strong>Timing variance</strong> — detects if activity times are shifting erratically</li>
+            </ul>
+            <p>Each signal is assigned a weight, and the weighted sum generates a raw risk score (0–100).</p>
+          </div>
+        </div>
+
+        <div class="how-card" onclick="toggleHow(this)">
+          <div class="how-card-head">
+            <span class="how-icon">🔮</span>
+            <span class="how-title">Risk Prediction Engine</span>
+            <span class="how-arrow">▼</span>
+          </div>
+          <div class="how-body">
+            <p>The raw score maps to a 3-tier risk system:</p>
+            <div class="risk-table">
+              <div class="rt-row"><span class="rt-badge green">LOW</span><span>Score 0–39: Patterns are stable. System is in maintenance mode.</span></div>
+              <div class="rt-row"><span class="rt-badge yellow">MEDIUM</span><span>Score 40–69: Early warning signals detected. Corrective action advised.</span></div>
+              <div class="rt-row"><span class="rt-badge red">HIGH</span><span>Score 70–100: Multiple risk factors converging. Intervention needed.</span></div>
+            </div>
+            <p>Burnout risk uses mood + sleep + energy. Habit failure uses streak + completion rate + consistency.</p>
+          </div>
+        </div>
+
+        <div class="how-card" onclick="toggleHow(this)">
+          <div class="how-card-head">
+            <span class="how-icon">💡</span>
+            <span class="how-title">Explainability System</span>
+            <span class="how-arrow">▼</span>
+          </div>
+          <div class="how-body">
+            <p>Every prediction is decomposed into human-readable reasoning. The "Why?" button traces:</p>
+            <ol>
+              <li>Which specific data points triggered the alert</li>
+              <li>The weight each factor contributed</li>
+              <li>The final score breakdown</li>
+            </ol>
+            <p>This is inspired by <em>LIME (Local Interpretable Model-agnostic Explanations)</em> — a real XAI technique used in production ML systems.</p>
+          </div>
+        </div>
+
+        <div class="how-card" onclick="toggleHow(this)">
+          <div class="how-card-head">
+            <span class="how-icon">📡</span>
+            <span class="how-title">Future Prediction Logic</span>
+            <span class="how-arrow">▼</span>
+          </div>
+          <div class="how-body">
+            <p>The system uses trend extrapolation:</p>
+            <ul>
+              <li>If mood drops &gt;1 point over 3 days → projected to hit critical threshold in ~2 days</li>
+              <li>If sleep is consistently &lt;6h → burnout window estimated at 3–5 days</li>
+              <li>If habit streak is 0 and risk is HIGH → "habit likely abandoned within 24h"</li>
+            </ul>
+            <p>This mirrors time-series forecasting used in clinical burnout research.</p>
+          </div>
+        </div>
+
+        <div class="how-card" onclick="toggleHow(this)">
+          <div class="how-card-head">
+            <span class="how-icon">🚀</span>
+            <span class="how-title">Scalability Vision</span>
+            <span class="how-arrow">▼</span>
+          </div>
+          <div class="how-body">
+            <p>This prototype can scale to:</p>
+            <ul>
+              <li><strong>Wearables</strong> — Replace manual input with real-time HRV, sleep, and step data from smartwatches</li>
+              <li><strong>College Systems</strong> — Aggregate anonymized student data to predict academic burnout at scale</li>
+              <li><strong>Healthcare</strong> — Integrate with EHR systems; flag at-risk patients before clinical symptoms appear</li>
+              <li><strong>Enterprise</strong> — Employee wellness dashboards with team-level trend analysis</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="how-card" onclick="toggleHow(this)">
+          <div class="how-card-head">
+            <span class="how-icon">🗄️</span>
+            <span class="how-title">Data Storage & Privacy</span>
+            <span class="how-arrow">▼</span>
+          </div>
+          <div class="how-body">
+            <p>All data in this prototype is stored in <code>localStorage</code> — entirely on your device. Nothing is sent to any server.</p>
+            <p>The production architecture would use:</p>
+            <ul>
+              <li>End-to-end encrypted user vaults</li>
+              <li>Federated learning for model training without sharing raw data</li>
+              <li>HIPAA/GDPR-compliant data pipelines</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ─────────────────── WHY MODAL ─────────────────── -->
+  <div class="modal-overlay" id="whyModal" onclick="closeWhyModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeWhyModal()">✕</button>
+      <div class="modal-label">PREDICTION REASONING</div>
+      <h2 class="modal-title" id="modalTitle">—</h2>
+      <div class="modal-score-wrap">
+        <div class="modal-score-bar-bg">
+          <div class="modal-score-bar" id="modalScoreBar"></div>
+        </div>
+        <span class="modal-score-num" id="modalScoreNum">—</span>
+      </div>
+      <div id="modalFactors" class="modal-factors"></div>
+      <div class="modal-summary" id="modalSummary"></div>
+    </div>
+  </div>
+
+  <script src="components/predictor.js"></script>
+  <script src="components/tracker.js"></script>
+  <script src="components/ui.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
